@@ -375,6 +375,7 @@ function useAbility(B, tid) {
   var a = ABILITY[B.cls], u = unit(B, "you");
   if (!a || B.ability <= 0 || B.phase !== "party" || B.over || B.ask || !u || u.down || u.st.kept) return null;
   if (a.id === "favor" && !(tid && unit(B, tid) && unit(B, tid).hp > 0)) return null;
+  if (a.id === "overdrive" && u.st.over) return null;
   if (a.id === "commune" && B.ticks >= 7) return null;
   var ev = [{ t: "ability", id: a.id, name: a.name, to: tid || null }]; B.ability--;
   if (a.id === "blackout") { ev.push({ t: "dark" }); living(B, "foe").forEach(function (f) { stop(B, f, 1, ev, true); }); living(B, "party").forEach(function (p) { p.st.clean = 1; }); ev.push({ t: "note", text: "Every light on the block dies. Nobody can see you. You can see them." }); B.dark = true; }
@@ -400,13 +401,9 @@ function useItem(B, uid, item, tid) {
 }
 
 /* ---------- damage, both directions ---------- */
-function hit(B, src, dst, d, type, ev, o) {
-  if (!dst || dst.hp <= 0 || dst.left) return;
-  o = o || {};
-  var die = o.flat ? 3 : between(B, 1, 6), clean = !o.flat && (die === 6 || src.st.clean);
-  var n = o.flat ? d[0] : clean ? d[1] + 1 : between(B, d[0], d[1]), weak = dst.weak === type && !o.flat;
-  if (src.st.clean && !o.flat) src.st.clean = 0;
-  if (src.st.over && !o.flat) { n += src.st.over; src.st.over = 0; }
+/* The command panel and the roll share every modifier. Previewing never spends a buff. */
+function adjustedDamage(src, dst, n, type, weak, o) {
+  if (src.st.over && !o.flat) n += src.st.over;
   if (src.grit && src.hp * 3 <= src.max && !o.flat) n += src.grit;
   if (weak) n += 1;
   if (dst.st.mark) n += 2;
@@ -414,6 +411,23 @@ function hit(B, src, dst, d, type, ev, o) {
   if (dst.armor && type === "steel" && !dst.st.open && !o.pierce) n = Math.max(1, n - dst.armor);
   if (dst.braced) n = Math.max(1, Math.ceil(n / 2));
   if (dst.st.open) n = Math.ceil(n * 1.5);
+  return n;
+}
+function forecast(src, dst, skill) {
+  var d = skill.dmg(src), up = src.hitUp || 0, type = typeOf(src, skill);
+  var opts = { pierce: skill === SK.strike && src.weapon && src.weapon.pierce };
+  return [src.st.clean ? d[1] + 1 : d[0], d[1] + 1].map(function (base) {
+    return adjustedDamage(src, dst, base + up, type, dst.weak === type, opts);
+  });
+}
+function hit(B, src, dst, d, type, ev, o) {
+  if (!dst || dst.hp <= 0 || dst.left) return;
+  o = o || {};
+  var die = o.flat ? 3 : between(B, 1, 6), clean = !o.flat && (die === 6 || src.st.clean);
+  var n = o.flat ? d[0] : clean ? d[1] + 1 : between(B, d[0], d[1]), weak = dst.weak === type && !o.flat;
+  if (src.st.clean && !o.flat) src.st.clean = 0;
+  n = adjustedDamage(src, dst, n, type, weak, o);
+  if (src.st.over && !o.flat) src.st.over = 0;
   dst.hp = Math.max(0, dst.hp - n);
   ev.push({ t: "hit", from: src.id, to: dst.id, n: n, type: type, clean: !!clean, weak: weak, her: !!o.her, hp: dst.hp, flat: !!o.flat });
   if (dst.hp <= 0) return fall(B, dst, ev);
@@ -585,7 +599,7 @@ function sizeUp(opts, n) {
   for (var i = 0; i < n; i++) { var B = start(Object.assign({}, opts, { seed: 977 + i * 7919 })), g = 0; while (!B.over && g++ < 40) { var h = 0; while (!B.over && !partyDone(B) && h++ < 12) { if (dueAsk(B)) { answer(B, true); continue; } if (!auto(B)) break; } if (!B.over && dueAsk(B)) answer(B, true); if (!B.over) foePhase(B); } if (B.over === "win") won++; }
   return won / n;
 }
-root.NexusBattle = { sizeUp: sizeUp, auto: auto, VERSION: "1.0.0", SK: SK, ABILITY: ABILITY, FOES: FOES, FIGHTS: FIGHTS, ASKS: ASKS, CLASS_KIT: CLASS_KIT, PET_KIT: PET_KIT, CREW_KIT: CREW_KIT,
+root.NexusBattle = { forecast: forecast, sizeUp: sizeUp, auto: auto, VERSION: "1.0.0", SK: SK, ABILITY: ABILITY, FOES: FOES, FIGHTS: FIGHTS, ASKS: ASKS, CLASS_KIT: CLASS_KIT, PET_KIT: PET_KIT, CREW_KIT: CREW_KIT,
   start: start, act: act, can: can, ability: useAbility, item: useItem, foePhase: foePhase, partyDone: partyDone, dueAsk: dueAsk, answer: answer, run: run,
   unit: unit, living: living, ready: ready, label: label, incoming: incoming, buyPrice: buyPrice, typeOf: typeOf };
 if (typeof module !== "undefined" && module.exports) module.exports = root.NexusBattle;

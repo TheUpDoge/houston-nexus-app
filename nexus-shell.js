@@ -20,6 +20,11 @@ function small(k) { return "face-" + (SIG[k] || k) + ".webp"; }
 /* ---------- if a painting is missing, the drawn version steps in. The painting always wins ---------- */
 var DRAWN = { "static.jpg": "sig-static.webp", "npc-mama-june.jpg": "sig-june.webp", "npc-odette.jpg": "sig-odette.webp", "npc-marlowe.jpg": "sig-marlowe.webp", "npc-liaison.jpg": "sig-vane.webp", "loc-med.jpg": "bg-storm.jpg", "loc-channel.jpg": "bg-stack.jpg",
   "org-ghost.jpg": "bg-interchange.jpg", "org-static.jpg": "bg-under.jpg", "org-neon.jpg": "bg-street.jpg", "org-bayou.jpg": "bg-houseboat.jpg", "art-rain.jpg": "bg-street.jpg", "art-bar.jpg": "bg-cantina.jpg", "art-tunnel.jpg": "bg-under.jpg", "art-eye.jpg": "sig-static.webp", "art-dove.jpg": "bg-houseboat.jpg", "art-fire.jpg": "bg-street.jpg", "art-skull.jpg": "bg-storm.jpg", "art-cred.jpg": "bg-cantina.jpg", "art-tower.jpg": "bg-dry.jpg", "art-ghost.jpg": "bg-interchange.jpg" };
+function image(path) {
+  if (path === "npc-pilar.jpg" || path === "npc-del.jpg") return path;
+  var m = /^(npc|cls|pet)-(\w+)\.jpg$/.exec(path);
+  return DRAWN[path] || (m ? face(m[2]) : path);
+}
 doc.addEventListener("error", function (e) {
   var i = e.target; if (!i || i.tagName !== "IMG") return; var n = (i.getAttribute("src") || "").split("?")[0], m = /^(npc|cls|pet)-(\w+)\.jpg$/.exec(n), f = DRAWN[n] || (m ? face(m[2]) : "");
   if (f && i.dataset.drawn !== "1") { i.dataset.drawn = "1"; i.src = f; } else i.style.display = "none";
@@ -96,7 +101,7 @@ function ask(q) { return new Promise(function (res) { var w = sheet("asksheet", 
 /* ---------- somebody joins ---------- */
 function skillsOf(k) { try { var c = NexusBattle.CREW_KIT[k]; return c.skills.map(function (s) { var d = NexusBattle.SK[s]; return { i: d.heal || d.liftTo ? "heal" : d.type || "guard", n: d.name, t: d.card || d.blurb || "" }; }); } catch (e) { return []; } }
 function joined(k, line) { return new Promise(function (res) { var w = WHO[k]; if (!w) { res(); return; } sfx("join"); hud(); var sk = skillsOf(k), done = false, fin = function () { if (done) return; done = true; res(); };
-  var el = sheet("joinsheet", '<img src="' + w.img + '" alt=""><h3>' + esc(w.on) + "</h3><p>" + esc(line || w.l) + '</p><ul>' + sk.map(function (s) { return "<li>" + ico(s.i) + "<b>" + esc(s.n) + "</b><span>" + esc(s.t) + "</span></li>"; }).join("") + '</ul><button type="button" class="main">Walk on</button>', { cancel: fin }); el.querySelector(".main").onclick = function () { sfx("uiHover"); close(); fin(); }; }); }
+  var el = sheet("joinsheet", '<img src="' + image(w.img) + '" alt=""><h3>' + esc(w.on) + "</h3><p>" + esc(line || w.l) + '</p><ul>' + sk.map(function (s) { return "<li>" + ico(s.i) + "<b>" + esc(s.n) + "</b><span>" + esc(s.t) + "</span></li>"; }).join("") + '</ul><button type="button" class="main">Walk on</button>', { cancel: fin }); el.querySelector(".main").onclick = function () { sfx("uiHover"); close(); fin(); }; }); }
 function left(k) { var w = WHO[k]; hud(); if (w) toast(w.off); }
 
 /* ---------- menu, log, people ---------- */
@@ -116,5 +121,5 @@ var PLATES = [
 ];
 function plate(id, n) { if (n.plate) return n.plate; if (n.img) return null; for (var i = 0; i < PLATES.length; i++) if (PLATES[i][0].test(id)) return PLATES[i][1]; return null; }
 
-root.NXUI = { hud: hud, toast: toast, hold: hold, ask: ask, sheet: sheet, close: close, joined: joined, left: left, menu: menu, log: log, plate: plate, face: face, small: small, WHO: WHO, withYou: withYou, petName: petName, esc: esc, ico: ico, skillsOf: skillsOf, isOpen: function () { return !!openSheet; } };
+root.NXUI = { image: image, hud: hud, toast: toast, hold: hold, ask: ask, sheet: sheet, close: close, joined: joined, left: left, menu: menu, log: log, plate: plate, face: face, small: small, WHO: WHO, withYou: withYou, petName: petName, esc: esc, ico: ico, skillsOf: skillsOf, isOpen: function () { return !!openSheet; } };
 })();

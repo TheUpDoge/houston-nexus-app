@@ -111,7 +111,12 @@ function paintParty() {
     el.setAttribute("aria-label", u.name + ", " + u.hp + " of " + u.max + " VIT" + (u.down ? ", down" : "") + (c ? ", about to take " + c.lo + " to " + c.hi : "") + (u.acted ? ", has acted" : ""));
   });
 }
-function dmgText(u, s) { if (!s.dmg) return ""; var d = s.dmg(u), up = u.hitUp || 0; return (d[0] + up) + "–" + (d[1] + up); }
+function dmgText(u, s, f) {
+  if (!s.dmg) return "";
+  if (s.kind !== "foe" || !f) return s.dmg(u).join("–");
+  var range = NB.forecast(u, f, s);
+  return range[0] === range[1] ? String(range[0]) : range.join("–");
+}
 function cmd(o) { return '<button type="button" class="bx-cmd ' + (o.cls || "") + '" data-k="' + o.k + '"' + (o.off ? " disabled" : "") + '><span class="t">' + (o.ic ? I(o.ic) : "") + "<b>" + esc(o.t) + "</b>" + (o.n ? "<em>" + esc(o.n) + "</em>" : "") + '</span><small>' + esc(o.s || "") + "</small></button>"; }
 function paintCmds() {
   var box = $("bxCmds"); if (!B || B.over) return;
@@ -120,19 +125,25 @@ function paintCmds() {
   var u = NB.unit(B, sel); if (!u) { box.innerHTML = ""; return; }
   var h = '<div class="bx-grid">';
   u.skills.forEach(function (id) {
-    var s = NB.SK[id], cd = u.cd[id] || 0, ok = NB.can(B, u, id), ty = NB.typeOf(u, s), f = focus && NB.unit(B, focus), n = dmgText(u, s), sub = s.blurb;
+    var s = NB.SK[id], cd = u.cd[id] || 0, ok = NB.can(B, u, id), ty = NB.typeOf(u, s), f = focus && NB.unit(B, focus), n = dmgText(u, s, f), sub = s.blurb;
     if (s.kind === "foe" && s.only && f && !f[s.only] && ok) sub = "Not on " + NB.label(f) + ".";
     if (s.buy && f) { sub = f.human ? "Costs " + NB.buyPrice(B, f) + " CRD. They leave." : "Machines do not take money."; if (!NB.can(B, u, id, f.id)) ok = false; }
     if (cd > 0) { sub = "Ready in " + cd + (cd === 1 ? " round" : " rounds"); ok = false; }
     if (u.st.hush && !ok && cd <= 0) sub = "Sedated: no skills this turn";
     if (id === "strike" && u.weapon) sub = u.weapon.name === "Fists" ? "Bare hands." : u.weapon.name + ".";
+    if (ok && f && s.kind === "foe" && s.dmg) {
+      var range = NB.forecast(u, f, s);
+      if (range[0] >= f.hp) sub = "Drops target · " + sub;
+      else if (!range[1]) sub = "Immune · try another attack.";
+      else if (ty === f.weak) sub = "Weak spot · " + sub;
+    }
     h += cmd({ k: id, t: s.name, ic: s.dmg ? ty : s.heal ? "heal" : id === "guard" ? "guard" : s.stop ? "keep" : s.evade ? "eye" : s.cover || s.taunt ? "guard" : s.seam ? "servo" : s.clean ? "mark" : s.grounded ? "volt" : "people", n: n, s: sub, off: !ok, cls: "ty-" + (ty || "x") });
   });
   var down = B.units.filter(function (x) { return x.side === "party" && x.down; })[0];
   if (down && !u.pet && u.id !== down.id && u.skills.indexOf("recover") < 0) h += cmd({ k: "lift", t: "Get " + (down.id === "you" ? "them" : down.name.split(" ")[0]) + " up", ic: "heal", s: "Back on their feet at 3.", off: !NB.can(B, u, "lift") });
   h += "</div>";
   var A = NB.ABILITY[B.cls], items = battleItems().length;
-  h += '<div class="bx-row">' + (u.id === "you" && A ? cmd({ k: "ability", t: A.name, n: "×" + B.ability, cls: "thin gold", off: B.ability <= 0 || (A.id === "commune" && B.ticks >= 7) }) : "") +
+  h += '<div class="bx-row">' + (u.id === "you" && A ? cmd({ k: "ability", t: A.name, n: "×" + B.ability, cls: "thin gold", off: B.ability <= 0 || !!u.st.over || (A.id === "commune" && B.ticks >= 7) }) : "") +
     (u.pet ? "" : cmd({ k: "pockets", t: "Pockets", n: items ? "×" + items : "", cls: "thin", off: !items })) + cmd({ k: "run", t: "Run", cls: "thin" }) + "</div>";
   box.innerHTML = h; hook();
 }
