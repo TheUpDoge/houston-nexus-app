@@ -365,7 +365,7 @@ body.reduce #ntext .nxstrike{animation:none}
 #mReplay{margin-top:16px;background:transparent;border:0;color:var(--dim);letter-spacing:.22em;font:inherit;font-size:11px;cursor:pointer;z-index:1}
 
 </style>
-<link rel="stylesheet" href="nexus-ui.css?v=8">
+<link rel="stylesheet" href="nexus-ui.css?v=9">
 </head>
 <body>
 <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -376,7 +376,7 @@ body.reduce #ntext .nxstrike{animation:none}
   <div class="ttl-sig">KHNX  •  88.9 FM   /   HOUSTON TX</div>
   <h1 class="ttl"><span class="hx">HOUSTON</span> <span class="nx">NEXUS</span></h1>
   <div class="ttl-sub">Echoes of the Singularity</div>
-  <div class="ttl-tag">the grid died forty years ago · you run what's left</div>
+  <div class="ttl-tag">Take the job. Find Platform Zero at the dead drop.</div>
   <div class="menu">
     <button id="mContinue" class="alt" hidden>CONTINUE<small id="mWhere"></small></button>
     <button id="mNew">NEW GAME</button>
@@ -385,7 +385,7 @@ body.reduce #ntext .nxstrike{animation:none}
   </div>
   <div id="echoesLine" class="ttl-tag" hidden></div>
   <button id="mReplay" type="button">▶ REPLAY THE OPEN</button>
-  <div class="ttl-foot">UPDOGE  /  DEAD AIR  •  2089</div>
+  <div class="ttl-foot">UPDOGE  /  PLATFORM ZERO  •  2089</div>
 </div>
 <div id="reel" hidden>
   <div class="k" data-k></div>
@@ -395,10 +395,11 @@ body.reduce #ntext .nxstrike{animation:none}
   <div class="bar"><i data-bar></i></div>
 </div>
 <div id="classsel" hidden>
+  <button id="clsBack">← Back</button>
   <h2>Choose Your Class</h2>
   <div class="cls-sub">every runner has a past · pick yours</div>
   <div id="steps"></div><div class="cls-grid" id="clsgrid"></div>
-  <button id="clsBack">Back</button>
+
 </div>
 <div id="optmodal" hidden>
   <div class="opt-box">
@@ -418,7 +419,9 @@ body.reduce #ntext .nxstrike{animation:none}
   <div class="help-box">
     <h2>How to play</h2>
 
-<h3>On the road</h3>
+<h3>Platform Zero</h3>
+    <p>Accept Marrow’s job. At the dead drop, descend into the old station. Switch between the flood and the echo to reach both relays. Use Pulse for directions. You can also enter from the Wards or the safehouse.</p>
+    <h3>On the road</h3>
     <p>Choose the bench at the Wards to play all four chapters. The midnight drop offers shorter endings. Listen for 88.9 FM in the Wards for an optional rescue.</p>
     <p>Tap Show all to finish a scene immediately. Open the chapter strip above the scene title to review your route or rewind one decision. Menu → Save keeps a separate bookmark.</p>
     <h3>The story</h3>
@@ -491,15 +494,15 @@ body.reduce #ntext .nxstrike{animation:none}
 </div>
 <div id="battle" hidden></div>
 <script src="nexus-fx.js?v=7"></script>
-<script src="music.js?v=7"></script>
+<script src="music.js?v=9"></script>
 <script src="nexus-composer.js?v=7"></script>
 <script src="nexus-icons.js?v=7"></script>
 <script src="nexus-items.js?v=7"></script>
-<script src="nexus-battle.js?v=8"></script>
-<script src="nexus-battle-ui.js?v=8"></script>
+<script src="nexus-battle.js?v=9"></script>
+<script src="nexus-battle-ui.js?v=9"></script>
 <script src="nexus-voice.js?v=7"></script>
 <script src="nexus-aria.js?v=7"></script>
-<script src="nexus-shell.js?v=8"></script>
+<script src="nexus-shell.js?v=9"></script>
 <script src="nexus-pockets.js?v=7"></script>
 <script>
 "use strict";
@@ -2522,13 +2525,14 @@ function paintScene(id,n){ /* one picture per scene: a face, or the place, or th
     np.className=(STATIC_NODES[id]?"":"npc");const cap=STATIC_NODES[id]?"the static observes":n.imgcap||"";
     np.innerHTML=`<img src="${NXUI.image(src)}" alt="">`+(cap?`<div class="pcap">${cap}</div>`:"");
   }else if(pl||n.art){
-    art.className="scene-wrap";art.innerHTML=`<img class="scene" src="${pl?"bg-"+pl+".jpg":NXUI.image("art-"+n.art+".jpg")}" alt="">`;
+    art.className="scene-wrap";art.innerHTML=`<img class="scene" src="${pl?"bg-"+pl+".jpg?v=9":NXUI.image("art-"+n.art+".jpg")}" alt="">`;
   }
 }
 function renderGo(id,instant){
   const n=N[id];if(!n){console.error("bad node",id);return;}
   PROSE.stop();
   S.node=id;
+  $("stage").classList.toggle("underground",id==="metro");
   const seenD=districtOf(id);
   if(seenD) S.flags["seen_"+seenD.id]=true;
   $("bMap").disabled=!!n.combat;
@@ -2602,6 +2606,7 @@ function renderChoices(n){
   const box=$("choices");box.innerHTML="";
   if(n.combat){startCombat(n);return;}
   warmNext(n);
+  if(S.node==="metro"){Platform.mount(box);return;}
   if(n.tuner)DeadAir.tune(box);
   (n.c||[]).forEach(ch=>{
     if(ch.hideFlag&&S.flags[ch.hideFlag])return;
@@ -2760,6 +2765,7 @@ function choiceBlock(ch){
 }
 let MAPFOCUS="";
 function openMap(){
+  if(S.node==="metro"){$("platform")?.querySelector('[data-act="help"]')?.click();return;}
   if(NexusFight.active()) return;
   const n=N[S.node];
   if(n&&n.combat) return;
@@ -2850,7 +2856,7 @@ function paintMap(){
    someone beside you for that fight only. */
 function stageOf(nodeId){
   if(nodeId==="ch4_fight_frames"||nodeId==="ch4_fight_road") return "bg-storm.jpg";
-  if(nodeId==="ch4_fight_lines"||nodeId==="ch1_fight_lamp"||/^ch2_fight_(splice|tunnel)$/.test(nodeId)) return "bg-under.jpg";
+  if(nodeId==="metro_guard"||nodeId==="ch4_fight_lines"||nodeId==="ch1_fight_lamp"||/^ch2_fight_(splice|tunnel)$/.test(nodeId)) return "bg-under.jpg";
   if(nodeId==="ch3_fight_chapel") return "bg-dry.jpg";
   if(/^ch3_/.test(nodeId)) return "bg-stack.jpg";
   return "bg-street.jpg";
@@ -3035,7 +3041,7 @@ function openCodex(tab){
     if(e.flag && S.flags[e.flag]) unlocked=true;
     if(e.inv && NexusItems.has(S,e.inv)) unlocked=true;
     if(e.id==="core" && (S.flags.holding_core||S.flags.core_awake)) unlocked=true;
-    const pic=unlocked&&NXUI.WHO[e.id]?`<img src="${NXUI.face(e.id)}" alt="">`:"", near=unlocked&&NXUI.withYou().includes(e.id)?" With you now.":"";
+    const pic=unlocked&&tab==="people"?`<img src="${NXUI.face(e.id==="mama"?"june":e.id)}" alt="">`:"", near=unlocked&&NXUI.withYou().includes(e.id)?" With you now.":"";
     html+=`<div class="codex-entry${pic?"":" noimg"}">${pic}<h3>${e.title}</h3><p class="${unlocked?"":"locked"}">${unlocked?e.text+near:"You have not met yet."}</p></div>`;
   });
   $("codexbody").innerHTML=html||"<p class='locked'>Nothing unlocked yet.</p>";
@@ -3046,6 +3052,7 @@ document.querySelectorAll(".codex-tabs button").forEach(b=>{
 });
 </script>
 <script src="nexus-story2.js?v=7"></script>
-<script src="dead-air.js?v=8"></script>
+<script src="dead-air.js?v=9"></script>
+<script src="platform.js?v=9"></script>
 </body>
 </html>

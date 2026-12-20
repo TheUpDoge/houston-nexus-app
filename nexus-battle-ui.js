@@ -29,9 +29,9 @@ function build() {
   $("bxHelp").onclick = function () { if (!busy) teach(true); };
   $("bxStage").addEventListener("pointerdown", function (e) { if (busy && !e.target.closest("button")) quick = .35; });
 }
-function figure(u, pose) { return "foe-" + (u.fig || "hound") + (pose ? "2" : "") + ".webp"; }
+function figure(u, pose) { return "foe-" + (u.fig || "hound") + (pose ? "2" : "") + ".webp?v=9"; }
 var ONEPOSE = { drone: 1, hopper: 1 };
-function faceOf(u) { return "sig-" + ({ hound: "dog", liaison: "vane", drifter: "ghostjacker" }[u.key] || u.key) + ".webp"; }
+function faceOf(u) { return "sig-" + ({ hound: "dog", liaison: "vane", drifter: "ghostjacker" }[u.key] || u.key) + ".webp?v=9"; }
 
 /* ---------- open ---------- */
 function open(o) {
@@ -39,7 +39,7 @@ function open(o) {
   B = NB.start({ S: o.S, node: o.node, guests: o.guests || [], gear: NI.battleGear(o.S), you: o.you, named: o.named, foes: o.foes, name: o.name, seed: o.seed });
   root.__B = B;
   $("bxName").textContent = B.name;
-  var bg = $("bxBg"); bg.onerror = function () { bg.style.visibility = "hidden"; }; bg.src = o.stage || "bg-street.jpg";
+  var bg = $("bxBg"); bg.onerror = function () { bg.style.visibility = "hidden"; }; bg.src = (o.stage || "bg-street.jpg")+"?v=9";
   B.units.forEach(function (u) { if (u.side === "foe") { new Image().src = figure(u); if (!ONEPOSE[u.fig]) new Image().src = figure(u, 1); } });
   $("battle").hidden = false; document.body.classList.add("fighting");
   paint(); say(B.line);

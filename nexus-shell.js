@@ -14,16 +14,16 @@ function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").repla
 function sfx(n) { try { if (root.SFX && SFX[n]) SFX[n](); } catch (e) {} }
 function ico(id, c) { try { return root.NXI ? NXI(id, c) : ""; } catch (e) { return ""; } }
 var SIG = { drifter: "ghostjacker", hound: "dog", liaison: "vane" };
-function face(k) { return "sig-" + (SIG[k] || k) + ".webp"; }
-function small(k) { return "face-" + (SIG[k] || k) + ".webp"; }
+function face(k) { return "sig-" + (SIG[k] || k) + ".webp?v=9"; }
+function small(k) { return face(k); }
 
 /* ---------- if a painting is missing, the drawn version steps in. The painting always wins ---------- */
 var DRAWN = { "static.jpg": "sig-static.webp", "npc-mama-june.jpg": "sig-june.webp", "npc-odette.jpg": "sig-odette.webp", "npc-marlowe.jpg": "sig-marlowe.webp", "npc-liaison.jpg": "sig-vane.webp", "loc-med.jpg": "bg-storm.jpg", "loc-channel.jpg": "bg-stack.jpg",
   "org-ghost.jpg": "bg-interchange.jpg", "org-static.jpg": "bg-under.jpg", "org-neon.jpg": "bg-street.jpg", "org-bayou.jpg": "bg-houseboat.jpg", "art-rain.jpg": "bg-street.jpg", "art-bar.jpg": "bg-cantina.jpg", "art-tunnel.jpg": "bg-under.jpg", "art-eye.jpg": "sig-static.webp", "art-dove.jpg": "bg-houseboat.jpg", "art-fire.jpg": "bg-street.jpg", "art-skull.jpg": "bg-storm.jpg", "art-cred.jpg": "bg-cantina.jpg", "art-tower.jpg": "bg-dry.jpg", "art-ghost.jpg": "bg-interchange.jpg" };
 function image(path) {
-  if (path === "npc-pilar.jpg" || path === "npc-del.jpg") return path;
+
   var m = /^(npc|cls|pet)-(\w+)\.jpg$/.exec(path);
-  return DRAWN[path] || (m ? face(m[2]) : path);
+  return DRAWN[path] ? DRAWN[path]+"?v=9" : (m ? face(m[2]) : path);
 }
 doc.addEventListener("error", function (e) {
   var i = e.target; if (!i || i.tagName !== "IMG") return; var n = (i.getAttribute("src") || "").split("?")[0], m = /^(npc|cls|pet)-(\w+)\.jpg$/.exec(n), f = DRAWN[n] || (m ? face(m[2]) : "");

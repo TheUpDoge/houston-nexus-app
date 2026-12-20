@@ -24,3 +24,15 @@ Open index.html or serve the folder with `python -m http.server 8000`. Browser s
 Run `node tests/damage.cjs` to check strike forecasts. Run `python tests/flow.py` with Python Playwright and Chromium installed. Set CHROMIUM to a browser executable to override Playwright’s default.
 
 Run `python offline.py Houston-Nexus-Dead-Air.html` from this directory to package the whole game into a single browser file. Open that file directly in a full browser with JavaScript enabled. Keep using the same file path and browser profile to continue a local run.
+
+## Platform Zero
+
+Take Marrow’s job, then choose **Descend to Platform Zero** at the dead drop. The Wards and safehouse have entrances too. Surface at any point to resume the story. Each run preserves its own maps and location.
+
+- Walk with the arrows or WASD. Left and right rotate. Back moves in reverse.
+- Press Q to shift between the flood and the echo wherever the two floors overlap.
+- Press P for a sonar hint. A higher pitch means the next relay or vault is within three moves.
+- Press E on a relay, the vault, the inspector or the first aid cache. The pressure plates react to movement and shifts.
+- Restore A and B, then reach V. A maintenance plan unlocks another option at the Chapter 4 substation.
+
+Run `python tests/tunnels.py` for the combat and solo routes. Pass a standalone HTML file as the first argument to test the packaged edition.

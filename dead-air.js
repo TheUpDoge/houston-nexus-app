@@ -52,7 +52,7 @@ Under the coin return, three red wheels turn on a strip of masking tape.`,
       if(s.flags.tuned){s.ability++;toast("Clean signal. +1 ability charge");}
     };
   }
-  N.radio_live={t:"The Other End",plate:"houseboat",x:s=>
+  N.radio_live={t:"The Other End",img:"npc-inez.jpg",imgcap:"Inez · 88.9 FM",x:s=>
     (s.flags.tuned?"The wheels click into place. Your voice comes out of a hundred dashboard speakers.": "You catch the ferry captain on his private line.")+
 `
 
@@ -163,6 +163,7 @@ Ten minutes later a boy on a bike delivers it to you. Three warm donut holes and
     "Prepare for landfall. Choose who walks with you."
   ];
   function objective(){
+    if(S.node==="metro")return "Restore the two relays, then open the dispatch vault. Pulse gives the next move.";
     if(S.node==="ch4_e_end")return "Four chapters complete. The water is going down.";
     if(/^ch4_e/.test(S.node))return "Get your people through the storm.";
     if(/^radio_(?!dawn)/.test(S.node))return "Get Inez and her family off the roof.";
